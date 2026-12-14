@@ -1,9 +1,17 @@
+from datetime import datetime
 from decimal import Decimal
 
 #  (Paso 3): solo se incluyen los 3 schemas de autenticación.
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
-from app.models import Rol, TipoPremio
+from app.models import EstadoTurno, Rol, TipoPremio
 
 
 class RegistroIn(BaseModel):
@@ -109,5 +117,47 @@ class PremioUpdate(BaseModel):
 
 class PremioOut(PremioIn):
     id: int
+
+    model_config = {"from_attributes": True}
+
+
+# Paso 5: esquemas de turnos y catálogo público de estilistas
+
+
+class EstilistaPublico(BaseModel):
+    id: int
+    nombre: str
+
+    model_config = {"from_attributes": True}
+
+
+class TurnoIn(BaseModel):
+    estilista_id: int
+    fecha_hora: AwareDatetime
+    servicio_ids: list[int] = Field(min_length=1)
+
+    @field_validator("servicio_ids")
+    @classmethod
+    def sin_repetidos(cls, v: list[int]) -> list[int]:
+        if len(set(v)) != len(v):
+            raise ValueError("servicio_ids tiene valores repetidos")
+        return v
+
+
+class TurnoServicioOut(BaseModel):
+    servicio_id: int
+    precio_aplicado: Decimal
+    puntos: int
+
+    model_config = {"from_attributes": True}
+
+
+class TurnoOut(BaseModel):
+    id: int
+    fecha_hora: datetime
+    estado: EstadoTurno
+    cliente_id: int
+    estilista_id: int
+    servicios: list[TurnoServicioOut]
 
     model_config = {"from_attributes": True}
