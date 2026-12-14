@@ -1,5 +1,7 @@
 #  (Paso 3): solo se incluyen los 3 schemas de autenticación.
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from datetime import datetime
+from decimal import Decimal
 
 from app.models import Rol
 
@@ -29,3 +31,32 @@ class UsuarioOut(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+
+# parte Hernan 
+class CanjeIn(BaseModel):
+    premio_id: int
+
+
+class CanjeOut(BaseModel):
+    id: int
+    fecha: datetime
+    puntos_usados: int
+    premio_id: int
+
+    model_config = {"from_attributes": True}
+
+
+class MovimientoOut(BaseModel):
+    id: int
+    puntos: int
+    motivo: str
+    fecha: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PuntosOut(BaseModel):
+    saldo: int
+    movimientos: list[MovimientoOut]
