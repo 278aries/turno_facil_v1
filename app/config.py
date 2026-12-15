@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     admin_email: str
     admin_password: str
+    
+    cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
 
 settings = Settings()
