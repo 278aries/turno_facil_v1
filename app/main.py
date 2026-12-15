@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app.config import settings
 from app.database import SessionLocal
 from app.models import Rol, Usuario
-from app.routers import admin, auth, turnos
+from app.routers import admin, auth, turnos, puntos
 from app.security import hash_password, limiter
 
 
@@ -37,9 +37,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Turno Fácil", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(turnos.router)
+app.include_router(puntos.router)
+
 
 
 @app.get("/health")
