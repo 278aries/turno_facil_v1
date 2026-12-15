@@ -161,3 +161,33 @@ class TurnoOut(BaseModel):
     servicios: list[TurnoServicioOut]
 
     model_config = {"from_attributes": True}
+
+
+
+#paso 6 : canjes y puntos
+
+class CanjeIn(BaseModel):
+    premio_id: int
+
+
+class CanjeOut(BaseModel):
+    id: int
+    fecha: datetime
+    puntos_usados: int
+    premio_id: int
+
+    model_config = {"from_attributes": True}
+
+
+class MovimientoOut(BaseModel):
+    id: int
+    puntos: int
+    motivo: str
+    fecha: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PuntosOut(BaseModel):
+    saldo: int
+    movimientos: list[MovimientoOut]
