@@ -15,7 +15,6 @@ docker compose up -d --build
 
 Un solo comando levanta la base de datos, aplica las migraciones y arranca la API.
 
-- Aplicación web (opcional): http://localhost:8000/app/
 - API: http://localhost:8000
 - Documentación interactiva: http://localhost:8000/docs
 - Estado: `GET /health`
@@ -80,8 +79,7 @@ pytest
 
 ```
 app/
-  main.py        aplicación y routers (bloque FRONTEND opcional)
-  static/        frontend opcional (HTML, CSS y JS, sin build)
+  main.py        aplicación y routers
   config.py      variables de entorno
   database.py    conexión y sesión
   models.py      tablas

@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 
 from app.database import SessionLocal
-from app.models import MovimientoPuntos
+from app.models import MovimientoPuntos, Turno
 
 CLAVE = "clave-segura-1"
 
@@ -43,6 +43,12 @@ def _saldo(usuario_id):
                 MovimientoPuntos.usuario_id == usuario_id
             )
         )
+
+
+def _pasar_al_pasado(turno_id):
+    with SessionLocal() as db:
+        db.get(Turno, turno_id).fecha_hora = datetime.now(UTC) - timedelta(hours=1)
+        db.commit()
 
 
 def test_flujo_de_turnos(client, admin):
@@ -105,6 +111,10 @@ def test_flujo_de_turnos(client, admin):
     )
     assert client.post(f"/turnos/{turno_id}/realizar", headers=cli).status_code == 403
     assert [t["id"] for t in client.get("/turnos", headers=cli).json()] == [turno_id]
+
+    assert reservar(cli, inicio, 10**12).status_code == 422
+    assert client.post(f"/turnos/{turno_id}/realizar", headers=est).status_code == 409
+    _pasar_al_pasado(turno_id)
 
     # RF-06: puntos una sola vez
     assert (
