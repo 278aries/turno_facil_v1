@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 
 from app.main import app
-from tests.test_turnos import _cliente, _estilista, _saldo
+from tests.test_turnos import _cliente, _estilista, _pasar_al_pasado, _saldo
 
 
 def test_canje_con_saldo_y_sin_doble_gasto(client, admin):
@@ -54,6 +54,7 @@ def test_canje_con_saldo_y_sin_doble_gasto(client, admin):
             "servicio_ids": [srv["id"]],
         },
     ).json()
+    _pasar_al_pasado(turno["id"])
     client.post(f"/turnos/{turno['id']}/realizar", headers=est)
     assert client.get("/puntos", headers=cli).json()["saldo"] == 2
 

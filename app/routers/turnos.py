@@ -132,6 +132,8 @@ def realizar(turno_id: int, estilista: EstilistaActual, db: DbSesion):
         raise HTTPException(
             status.HTTP_409_CONFLICT, f"El turno ya está {turno.estado.value}"
         )
+    if turno.fecha_hora > datetime.now(UTC):
+        raise HTTPException(status.HTTP_409_CONFLICT, "El turno todavía no empezó")
     turno.estado = EstadoTurno.realizado
     puntos = sum(ts.puntos for ts in turno.servicios)
     if puntos > 0:
