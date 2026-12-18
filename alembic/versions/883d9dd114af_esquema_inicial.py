@@ -195,3 +195,6 @@ def downgrade() -> None:
     op.drop_table("usuarios")
     op.drop_table("servicios")
     # ### end Alembic commands ###
+    bind = op.get_bind()
+    for nombre in ("tipo_premio", "estado_turno", "rol"):
+        sa.Enum(name=nombre).drop(bind, checkfirst=True)
